@@ -1,4 +1,4 @@
-import decodeJWT from 'jwt-decode';
+import decodeJWT from 'jwt-decode'; //jwt token payloadni uqish uchun
 import { initializeApollo } from '../../apollo/client';
 import { userVar } from '../../apollo/store';
 import { CustomJwtPayload } from '../types/customJwtPayload';
@@ -6,22 +6,27 @@ import { sweetMixinErrorAlert } from '../sweetAlert';
 import { LOGIN, SIGN_UP } from '../../apollo/user/mutation';
 
 export function getJwtToken(): any {
+	//Browserdan accestokenni olish
 	if (typeof window !== 'undefined') {
-		return localStorage.getItem('accessToken') ?? '';
+		// biz browserdamiz true
+		return localStorage.getItem('accessToken') ?? ''; //localstoredan accestokn oladi
 	}
 }
 
 export function setJwtToken(token: string) {
+	//Browserga token qushish
 	localStorage.setItem('accessToken', token);
 }
 
+////////============= LOG IN ==================
+
 export const logIn = async (nick: string, password: string): Promise<void> => {
 	try {
-		const { jwtToken } = await requestJwtToken({ nick, password });
+		const { jwtToken } = await requestJwtToken({ nick, password }); //qaytgan objectdan jwtToken ajratib oladi
 
 		if (jwtToken) {
-			updateStorage({ jwtToken });
-			updateUserInfo(jwtToken);
+			updateStorage({ jwtToken }); //tokkeni local storega saqlaydi
+			updateUserInfo(jwtToken); //token ichdagi user malumotni userVarga saqlaydi
 		}
 	} catch (err) {
 		console.warn('login err', err);
@@ -38,12 +43,14 @@ const requestJwtToken = async ({
 	password: string;
 }): Promise<{ jwtToken: string }> => {
 	const apolloClient = await initializeApollo();
+	//initializeApollo() bizga Apollo Client instance qaytaradi.
 
 	try {
 		const result = await apolloClient.mutate({
 			mutation: LOGIN,
 			variables: { input: { memberNick: nick, memberPassword: password } },
 			fetchPolicy: 'network-only',
+			//Mutation uchun Apollo Cache'dan eski natijani ishlatmasdan, serverga murojaat qilishni belgilaydi.
 		});
 
 		console.log('---------- login ----------');
@@ -121,7 +128,7 @@ const requestSignUpJwtToken = async ({
 
 export const updateStorage = ({ jwtToken }: { jwtToken: any }) => {
 	setJwtToken(jwtToken);
-	window.localStorage.setItem('login', Date.now().toString());
+	window.localStorage.setItem('login', Date.now().toString()); // boshqa tablarga bizni log in bulganimzni kursatadi
 };
 
 export const updateUserInfo = (jwtToken: any) => {

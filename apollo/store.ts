@@ -23,3 +23,5 @@ export const userVar = makeVar<CustomJwtPayload>({
 	memberWarnings: 0,
 	memberBlocks: 0,
 });
+//makeVar — Apollo Client ichidagi Reactive Variable yaratish funksiyasi.
+//CustomJwtPayload --->>> foydalanuvchi haqidagi ma'lumotlarning qanday ko'rinishda bo'lishini belgilaydi.
